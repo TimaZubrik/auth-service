@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping(path = "/")
+@RequestMapping(path = "/auth/")
 public class AuthController {
 
     private final CredentialsService credentialsService;

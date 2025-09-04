@@ -41,7 +41,7 @@ public class SecurityConfig {
                 .csrf(CsrfConfigurer::disable)
                 .authorizeHttpRequests(authorizeRequests ->
                      authorizeRequests
-                             .requestMatchers("login","register","refresh","logout")
+                             .requestMatchers("auth/login","auth/register","auth/refresh","auth/logout")
                              .permitAll()
                              .anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults())
