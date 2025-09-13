@@ -46,7 +46,7 @@ public class AuthController {
     }
 
     @GetMapping("test")
-    public String test() {
-        return "SWAGGGG!!!";
+    public ResponseEntity<String> test() {
+        return new ResponseEntity<>("Connection test passed", HttpStatus.OK);
     }
 }

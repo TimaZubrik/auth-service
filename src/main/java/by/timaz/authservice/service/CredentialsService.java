@@ -23,13 +23,10 @@ public class CredentialsService {
 
 
     public AuthResponse register(CredentialsLogin credentialsLogin) {
-        // ЗАГЛУШКА ДЛЯ USER_ID!!!!!!!!!!!!
-        UUID uuid = UUID.randomUUID();
-        credentialsLogin.setUserId(uuid);
+
         Credentials saveCred = Credentials.builder()
                 .email(credentialsLogin.getEmail())
                 .password_hash(passwordEncoder.encode(credentialsLogin.getPassword()))
-                .user_id(uuid)
                 .build();
 
             credentialsRepository.save(saveCred);
@@ -44,12 +41,6 @@ public class CredentialsService {
                         credentials.getEmail(),
                         credentials.getPassword())
         );
-        if(credentials.getUserId()==null){
-            credentials.setUserId(
-                    credentialsRepository.findByEmail(credentials.getEmail())
-                                         .get()
-                                         .getUser_id());
-        }
         if(auth.isAuthenticated()) {
             var tokens = jwtService.generateAndSaveTokens(credentials);
             return AuthResponse.builder()

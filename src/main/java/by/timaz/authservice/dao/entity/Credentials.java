@@ -25,9 +25,6 @@ public class Credentials  {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private UUID id;
 
-    @Column(name = "user_id", nullable = false, unique = true)
-    private UUID user_id;
-
     @Column(name = "email", nullable = false, unique = true)
     private String email;
 

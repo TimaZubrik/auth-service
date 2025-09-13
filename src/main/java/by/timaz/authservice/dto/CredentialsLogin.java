@@ -22,6 +22,4 @@ public class CredentialsLogin {
 
     @NotBlank(message = "Password cannot be empty")
     private String password;
-
-    private UUID userId;
 }

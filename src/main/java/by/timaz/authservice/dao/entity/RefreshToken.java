@@ -26,9 +26,6 @@ public class RefreshToken {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private UUID id;
 
-    @Column(name = "user_id", nullable = false, unique = true)
-    private UUID userId;
-
     @Column(name = "token", nullable = false, unique = true)
     private String refreshToken;
 

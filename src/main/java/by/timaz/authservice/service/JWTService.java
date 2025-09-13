@@ -35,7 +35,7 @@ public class JWTService {
     private final RevokedTokenService revTokService;
     private final RefreshTokenRepository refreshTokenRepository;
 
-    public String generateAccessToken(String email, UUID userId) {
+    public String generateAccessToken(String email) {
         String jti = UUID.randomUUID().toString();
         Map<String, Object> claims = new HashMap<>();
         Date now = new Date();
@@ -43,7 +43,6 @@ public class JWTService {
                 .claims()
                 .add(claims)
                 .add("type", "access")
-                .add("userId", userId)
                 .id(jti)
                 .subject(email)
                 .issuedAt(now)
@@ -53,7 +52,7 @@ public class JWTService {
                 .compact();
     }
 
-    public String generateRefreshToken(String email, UUID userId) {
+    public String generateRefreshToken(String email) {
         String jti = UUID.randomUUID().toString();
         Map<String, Object> claims = new HashMap<>();
         Date now = new Date();
@@ -61,7 +60,6 @@ public class JWTService {
                 .claims()
                 .add(claims)
                 .add("type", "refresh")
-                .add("userId", userId)
                 .id(jti)
                 .subject(email)
                 .issuedAt(now)
@@ -72,15 +70,13 @@ public class JWTService {
     }
     public String[] generateAndSaveTokens(CredentialsLogin credentials) {
         String email = credentials.getEmail();
-        UUID userId = credentials.getUserId();
-        String refresh = generateRefreshToken(email, userId);
-        String access = generateAccessToken(email,userId);
+        String refresh = generateRefreshToken(email);
+        String access = generateAccessToken(email);
 
         RefreshToken refreshToken = RefreshToken.builder()
                 .refreshToken(refresh)
                 .issued_at(extractClaim(refresh, Claims::getIssuedAt))
                 .expires_at(extractClaim(refresh, Claims::getExpiration))
-                .userId(extractUserId(refresh))
                 .build();
         refreshTokenRepository.save(refreshToken);
 
@@ -132,14 +128,9 @@ public class JWTService {
     }
 
 
-    private String extractId(String token) {
+    public String extractId(String token) {
         Claims claims = extractAllClaims(token);
         return claims.getId();
-    }
-
-    private UUID extractUserId(String token) {
-        Claims claims = extractAllClaims(token);
-        return UUID.fromString(claims.get("userId", String.class));
     }
 
     public void revokeTokens(String accessToken, String refreshToken) {
@@ -175,11 +166,9 @@ public class JWTService {
             throw new InvalidTokenException("Refresh");
         }
         String email = extractUsername(token);
-        UUID userId = extractUserId(token);
 
         return generateAndSaveTokens(CredentialsLogin.builder()
                 .email(email)
-                .userId(userId)
                 .build());
 
     }
